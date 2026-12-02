@@ -89,6 +89,55 @@ export class AmmTx extends TxBuilderBase {
     ]);
   }
 
+  /** Swaps an exact amount of native SUPRA for tokens along `path` (starting at WSUP). */
+  swapExactSupraForTokens(params: SwapExactParams): TxPayload {
+    if (params.path.length < 2) throw new Error("path needs at least 2 tokens");
+    return this.ammFn("amm_router", "swap_exact_supra_for_tokens", [
+      u64(params.amountIn),
+      u64(params.minAmountOut),
+      params.path.map(address),
+      address(params.to),
+      deadlineArg(params.deadline),
+    ]);
+  }
+
+  /** Swaps native SUPRA (up to `maxAmountIn`) for an exact `amountOut` of tokens. */
+  swapSupraForExactTokens(params: SwapExactOutParams): TxPayload {
+    if (params.path.length < 2) throw new Error("path needs at least 2 tokens");
+    // NOTE: Move signature is (amount_supra_max, amount_out, path, to, deadline).
+    return this.ammFn("amm_router", "swap_supra_for_exact_tokens", [
+      u64(params.maxAmountIn),
+      u64(params.amountOut),
+      params.path.map(address),
+      address(params.to),
+      deadlineArg(params.deadline),
+    ]);
+  }
+
+  /** Swaps an exact amount of tokens for native SUPRA along `path` (ending at WSUP). */
+  swapExactTokensForSupra(params: SwapExactParams): TxPayload {
+    if (params.path.length < 2) throw new Error("path needs at least 2 tokens");
+    return this.ammFn("amm_router", "swap_exact_tokens_for_supra", [
+      u64(params.amountIn),
+      u64(params.minAmountOut),
+      params.path.map(address),
+      address(params.to),
+      deadlineArg(params.deadline),
+    ]);
+  }
+
+  /** Swaps tokens (up to `maxAmountIn`) for an exact `amountOut` of native SUPRA. */
+  swapTokensForExactSupra(params: SwapExactOutParams): TxPayload {
+    if (params.path.length < 2) throw new Error("path needs at least 2 tokens");
+    return this.ammFn("amm_router", "swap_tokens_for_exact_supra", [
+      u64(params.amountOut),
+      u64(params.maxAmountIn),
+      params.path.map(address),
+      address(params.to),
+      deadlineArg(params.deadline),
+    ]);
+  }
+
   addLiquidity(params: AddLiquidityParams): TxPayload {
     return this.ammFn("amm_router", "add_liquidity", [
       address(params.tokenA),

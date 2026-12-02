@@ -39,11 +39,36 @@ test("networks only change endpoints, not contracts", () => {
 });
 
 test("reader keeps flat API and exposes modules", () => {
-  const reader = new HogletReader(resolveConfig({ network: "mainnet" }));
+  const config = resolveConfig({ network: "mainnet" });
+  const reader = new HogletReader(config);
   assert.equal(typeof reader.getDaoStatus, "function");
   assert.equal(typeof reader.vault.getContractControl, "function");
   assert.equal(typeof reader.multisig.getUserMultisigs, "function");
+  assert.equal(typeof reader.governance.getTotalVotingPower, "function");
+  assert.equal(typeof reader.governance.getTotalVotingPowerAt, "function");
+  assert.equal(typeof reader.getTokenPriceUsd, "function");
+  assert.equal(typeof reader.oracle.consultTwap, "function");
+  assert.equal(typeof reader.amm.quoteAmmExactOutPath, "function");
   assert.equal(reader.config.network, "mainnet");
+});
+
+test("fromQ64 decodes Q64.64 fixed-point values accurately", async () => {
+  const { fromQ64 } = await import("../dist/index.js");
+  assert.equal(fromQ64("0"), "0");
+  // 1.0 in Q64.64 = 2^64
+  assert.equal(fromQ64((1n << 64n).toString()), "1");
+  // 1.5 in Q64.64 = 3 * 2^63
+  assert.equal(fromQ64((3n << 63n).toString()), "1.5");
+  // 0.25 in Q64.64 = 2^62
+  assert.equal(fromQ64((1n << 62n).toString()), "0.25");
+});
+
+test("api client exposes daos polls methods", async () => {
+  const { ApiClient } = await import("../dist/index.js");
+  const api = new ApiClient(resolveConfig({ network: "mainnet" }));
+  assert.equal(typeof api.daos.getPolls, "function");
+  assert.equal(typeof api.daos.getPoll, "function");
+  assert.equal(typeof api.daos.castPollVote, "function");
 });
 
 test("byte helpers encode Move vectors", async () => {

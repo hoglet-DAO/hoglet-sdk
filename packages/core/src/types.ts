@@ -90,6 +90,27 @@ export interface AmmPairInfo {
   pairAddress: string | null;
 }
 
+export interface OracleUsdPrice {
+  token: string;
+  priceRaw: string;
+  decimals: number;
+  priceUsd: string;
+}
+
+export interface OracleTwapPrice {
+  tokenIn: string;
+  tokenOut: string;
+  priceQ64Raw: string;
+  price: string;
+  usedFallback: boolean;
+}
+
+export interface OracleStatus {
+  initialized: boolean;
+  anchorToken: string | null;
+  routerTokens: string[];
+}
+
 export interface FarmPoolInfo {
   creator: string;
   stakeToken: string;

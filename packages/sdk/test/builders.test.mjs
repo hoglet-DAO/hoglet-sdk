@@ -112,3 +112,83 @@ test("invalid label fails fast", () => {
     /label must be/,
   );
 });
+
+test("createDaoStaticCoin carries the CoinType argument", () => {
+  const payload = tx.dao.createDaoStaticCoin("0x1::supra_coin::SupraCoin");
+  assert.equal(payload.function, `${config.contracts.daoRouter}::dao_setup::create_dao_static_coin`);
+  assert.deepEqual(payload.typeArguments, ["0x1::supra_coin::SupraCoin"]);
+  assert.deepEqual(payload.functionArguments, []);
+});
+
+test("depositBribeCoin encodes coin type, dao, gaugeId, and amount", () => {
+  const payload = tx.gauges.depositBribeCoin(A, 1, 500, "0x1::supra_coin::SupraCoin");
+  assert.equal(payload.function, `${config.contracts.daoRouter}::dao_bribe::deposit_bribe_coin`);
+  assert.deepEqual(payload.typeArguments, ["0x1::supra_coin::SupraCoin"]);
+  assert.deepEqual(payload.functionArguments, [A, "1", "500"]);
+});
+
+test("createLockFromCoins carries CoinType and encodes params", () => {
+  const payload = tx.locks.createLockFromCoins(A, 1000, 4, "0x1::supra_coin::SupraCoin");
+  assert.equal(payload.function, `${config.contracts.daoRouter}::dao_staking::create_lock_from_coins`);
+  assert.deepEqual(payload.typeArguments, ["0x1::supra_coin::SupraCoin"]);
+  assert.deepEqual(payload.functionArguments, [A, "1000", "4"]);
+});
+
+test("castVoteBatch encodes addresses array, dao, proposalId, and support", () => {
+  const payload = tx.proposals.castVoteBatch([A, B], A, 5, 1);
+  assert.equal(payload.function, `${config.contracts.daoRouter}::dao_proposals::cast_vote_batch`);
+  assert.deepEqual(payload.typeArguments, []);
+  assert.deepEqual(payload.functionArguments, [[A, B], A, "5", 1]);
+});
+
+test("native SUPRA AMM swap payloads match Move entry signatures", () => {
+  const exactIn = tx.amm.swapExactSupraForTokens({
+    amountIn: 100,
+    minAmountOut: 95,
+    path: [B, A],
+    to: A,
+    deadline: 1000,
+  });
+  assert.equal(exactIn.function, `${config.contracts.ammRouter}::amm_router::swap_exact_supra_for_tokens`);
+  assert.deepEqual(exactIn.functionArguments, ["100", "95", [B, A], A, "1000"]);
+
+  // swap_supra_for_exact_tokens takes (amount_supra_max, amount_out, path, to, deadline)
+  const supraForExact = tx.amm.swapSupraForExactTokens({
+    amountOut: 50,
+    maxAmountIn: 60,
+    path: [B, A],
+    to: A,
+    deadline: 1000,
+  });
+  assert.equal(supraForExact.function, `${config.contracts.ammRouter}::amm_router::swap_supra_for_exact_tokens`);
+  assert.deepEqual(supraForExact.functionArguments, ["60", "50", [B, A], A, "1000"]);
+
+  const exactTokensForSupra = tx.amm.swapExactTokensForSupra({
+    amountIn: 100,
+    minAmountOut: 90,
+    path: [A, B],
+    to: A,
+    deadline: 1000,
+  });
+  assert.equal(exactTokensForSupra.function, `${config.contracts.ammRouter}::amm_router::swap_exact_tokens_for_supra`);
+  assert.deepEqual(exactTokensForSupra.functionArguments, ["100", "90", [A, B], A, "1000"]);
+
+  const tokensForExactSupra = tx.amm.swapTokensForExactSupra({
+    amountOut: 50,
+    maxAmountIn: 65,
+    path: [A, B],
+    to: A,
+    deadline: 1000,
+  });
+  assert.equal(tokensForExactSupra.function, `${config.contracts.ammRouter}::amm_router::swap_tokens_for_exact_supra`);
+  assert.deepEqual(tokensForExactSupra.functionArguments, ["50", "65", [A, B], A, "1000"]);
+});
+
+test("oracle keeper update payload targets oracle_keepers::call_update_by_address", () => {
+  const payload = tx.updateOraclePair(A, B);
+  assert.equal(payload.function, `${config.contracts.ammRouter}::oracle_keepers::call_update_by_address`);
+  assert.deepEqual(payload.typeArguments, []);
+  assert.deepEqual(payload.functionArguments, [A, B]);
+  assert.deepEqual(payload, tx.oracle.updateOraclePair(A, B));
+});
+

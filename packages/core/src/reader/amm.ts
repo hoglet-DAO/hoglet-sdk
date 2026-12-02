@@ -51,16 +51,16 @@ export class AmmReader extends ReaderContext {
     return this.quoteAmmPath([input, outputToken], amountInRaw);
   }
 
-  /** Exact-output quote: how much input is needed for `amountOutRaw`. */
-  async quoteAmmExactOut(
-    outputToken: string,
+  /** Exact-output quote along an explicit multi-hop path (`get_amounts_in`). */
+  async quoteAmmExactOutPath(
+    path: string[],
     amountOutRaw: string,
-    inputToken?: string,
   ): Promise<AmmQuote> {
-    const input = inputToken ?? this.config.contracts.wsup;
-    const path = [input, outputToken];
+    if (path.length < 2) throw new Error("AMM path needs at least 2 tokens");
+    const input = path[0]!;
+    const output = path[path.length - 1]!;
     const [outMeta, inMeta] = await Promise.all([
-      this.getTokenMetadata(outputToken).catch(() => null),
+      this.getTokenMetadata(output).catch(() => null),
       this.getTokenMetadata(input).catch(() => null),
     ]);
     const inDecimals = inMeta?.decimals ?? 8;
@@ -84,6 +84,16 @@ export class AmmReader extends ReaderContext {
       outDecimals,
       false,
     );
+  }
+
+  /** Exact-output quote: how much input is needed for `amountOutRaw`. */
+  async quoteAmmExactOut(
+    outputToken: string,
+    amountOutRaw: string,
+    inputToken?: string,
+  ): Promise<AmmQuote> {
+    const input = inputToken ?? this.config.contracts.wsup;
+    return this.quoteAmmExactOutPath([input, outputToken], amountOutRaw);
   }
 
   private async buildQuote(

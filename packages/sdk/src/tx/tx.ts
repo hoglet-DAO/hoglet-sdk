@@ -12,6 +12,7 @@ import { MultisigTx } from "./multisig.js";
 import { ZapTx } from "./zap.js";
 import { ScriptsTx } from "./scripts.js";
 import { BoostTx } from "./boost.js";
+import { OracleTx } from "./oracle.js";
 
 export type {
   DeployTokenParams,
@@ -67,7 +68,8 @@ export interface HogletTx
     MultisigTx,
     ZapTx,
     ScriptsTx,
-    BoostTx {}
+    BoostTx,
+    OracleTx {}
 
 export class HogletTx extends TxBuilderBase {
   readonly dao: DaoTx;
@@ -82,6 +84,7 @@ export class HogletTx extends TxBuilderBase {
   readonly zap: ZapTx;
   readonly scripts: ScriptsTx;
   readonly boost: BoostTx;
+  readonly oracle: OracleTx;
 
   constructor(config: HogletConfig = resolveConfig()) {
     super(config);
@@ -97,6 +100,7 @@ export class HogletTx extends TxBuilderBase {
     this.zap = new ZapTx(config);
     this.scripts = new ScriptsTx(config);
     this.boost = new BoostTx(config);
+    this.oracle = new OracleTx(config);
 
     bindMethods(this, [
       this.dao,
@@ -111,6 +115,7 @@ export class HogletTx extends TxBuilderBase {
       this.zap,
       this.scripts,
       this.boost,
+      this.oracle,
     ]);
   }
 }

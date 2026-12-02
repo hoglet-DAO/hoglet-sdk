@@ -29,6 +29,25 @@ export function registerAmmTools(server: McpServer): void {
   );
 
   server.tool(
+    "quote_amm_exact_out_path",
+    "Quote the input needed for an exact AMM output amount along a multi-hop path (get_amounts_in).",
+    {
+      path: z
+        .array(z.string())
+        .min(2)
+        .describe("FA metadata addresses from input to output"),
+      amountOut: z.string().describe("Exact output amount in raw base units"),
+    },
+    async ({ path, amountOut }) => {
+      try {
+        return ok({ quote: await reader.quoteAmmExactOutPath(path, amountOut) });
+      } catch (error) {
+        return err(error);
+      }
+    },
+  );
+
+  server.tool(
     "quote_amm_path",
     "Quote an exact-input swap along a given multi-hop path (use get_swap_path first).",
     {

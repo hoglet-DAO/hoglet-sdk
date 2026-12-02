@@ -13,6 +13,7 @@ import { NftReader } from "./reader/nft.js";
 import { BoostReader } from "./reader/boost.js";
 import { ScriptsReader } from "./reader/scripts.js";
 import { TokenSafetyReader } from "./reader/tokenSafety.js";
+import { OracleReader } from "./reader/oracle.js";
 
 export { derivePoolAddress, ReaderContext } from "./reader/context.js";
 export { DaosReader } from "./reader/daos.js";
@@ -29,6 +30,7 @@ export { BoostReader } from "./reader/boost.js";
 export { ScriptsReader } from "./reader/scripts.js";
 export type { ScriptInfo, ScriptLibraryConfig } from "./reader/scripts.js";
 export { TokenSafetyReader } from "./reader/tokenSafety.js";
+export { OracleReader } from "./reader/oracle.js";
 
 /**
  * Read-only Hoglet client.
@@ -49,7 +51,8 @@ export interface HogletReader
     NftReader,
     BoostReader,
     ScriptsReader,
-    TokenSafetyReader {}
+    TokenSafetyReader,
+    OracleReader {}
 
 export class HogletReader extends ReaderContext {
   readonly daos: DaosReader;
@@ -64,6 +67,7 @@ export class HogletReader extends ReaderContext {
   readonly boost: BoostReader;
   readonly scripts: ScriptsReader;
   readonly tokenSafety: TokenSafetyReader;
+  readonly oracle: OracleReader;
 
   constructor(config: HogletConfig = resolveConfig()) {
     super(config);
@@ -79,6 +83,7 @@ export class HogletReader extends ReaderContext {
     this.boost = new BoostReader(config);
     this.scripts = new ScriptsReader(config);
     this.tokenSafety = new TokenSafetyReader(config);
+    this.oracle = new OracleReader(config);
 
     bindMethods(this, [
       this.daos,
@@ -93,6 +98,7 @@ export class HogletReader extends ReaderContext {
       this.boost,
       this.scripts,
       this.tokenSafety,
+      this.oracle,
     ]);
   }
 }

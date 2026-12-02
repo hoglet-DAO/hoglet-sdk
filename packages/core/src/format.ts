@@ -33,6 +33,17 @@ export function fromRaw(raw: string | number | bigint, decimals: number): string
   return negative ? `-${human}` : human;
 }
 
+/**
+ * Decodes a Q64.64 fixed-point `u128` value (used by `amm_oracle_v2`) into a
+ * decimal string with up to `precision` fractional digits.
+ */
+export function fromQ64(raw: string | number | bigint, precision = 18): string {
+  const value = asBigInt(raw);
+  if (value === 0n) return "0";
+  const scaled = (value * pow10(precision)) >> 64n;
+  return fromRaw(scaled, precision);
+}
+
 export function asBigInt(value: unknown): bigint {
   if (typeof value === "bigint") return value;
   if (typeof value === "number") {

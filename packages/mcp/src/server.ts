@@ -5,6 +5,7 @@ import { registerVaultTools } from "./tools/vault.js";
 import { registerDataTools } from "./tools/data.js";
 import { registerSwapTools } from "./tools/swap.js";
 import { registerAmmTools } from "./tools/amm.js";
+import { registerOracleTools } from "./tools/oracle.js";
 import { registerFarmTools } from "./tools/farm.js";
 import { registerMultisigTools } from "./tools/multisig.js";
 import { registerNftTools } from "./tools/nft.js";
@@ -18,6 +19,7 @@ export function createServer(): McpServer {
   registerDataTools(server);
   registerSwapTools(server);
   registerAmmTools(server);
+  registerOracleTools(server);
   registerFarmTools(server);
   registerMultisigTools(server);
   registerNftTools(server);
