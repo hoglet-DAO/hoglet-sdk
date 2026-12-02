@@ -54,6 +54,28 @@ export class GaugesTx extends TxBuilderBase {
     ]);
   }
 
+  /**
+   * Router wrapper to deposit a bribe using a native CoinType via
+   * `dao_router::dao_bribe::deposit_bribe_coin<CoinType>`.
+   */
+  depositBribeCoin(
+    dao: string,
+    gaugeId: string | number | bigint,
+    amount: string | number | bigint,
+    coinType: string,
+  ): TxPayload {
+    return this.router(
+      "dao_bribe",
+      "deposit_bribe_coin",
+      [
+        address(dao),
+        u64(gaugeId),
+        u64(amount),
+      ],
+      [coinType],
+    );
+  }
+
   claimBribe(
     veToken: string,
     dao: string,

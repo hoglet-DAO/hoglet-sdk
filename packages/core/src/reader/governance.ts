@@ -42,6 +42,27 @@ export class GovernanceReader extends ReaderContext {
     return asString(raw ?? "0");
   }
 
+  /** Total active veToken voting power across the DAO at the current epoch. */
+  async getTotalVotingPower(daoAddress: string): Promise<string> {
+    const raw = await this.safeViewOne(
+      this.factory("legacy", "get_total_voting_power"),
+      [daoAddress],
+    );
+    return asString(raw ?? "0");
+  }
+
+  /** Total active veToken voting power across the DAO at a given snapshot epoch. */
+  async getTotalVotingPowerAt(
+    daoAddress: string,
+    epoch: string | number,
+  ): Promise<string> {
+    const raw = await this.safeViewOne(
+      this.factory("legacy", "get_total_voting_power_at"),
+      [daoAddress, String(epoch)],
+    );
+    return asString(raw ?? "0");
+  }
+
   async getVotingPowerAt(
     veTokenAddress: string,
     epoch: string | number,

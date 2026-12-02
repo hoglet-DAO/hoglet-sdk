@@ -46,4 +46,27 @@ export class HttpClient {
       clearTimeout(timer);
     }
   }
+
+  async post<T>(path: string, body?: unknown): Promise<T> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    try {
+      const response = await fetch(`${this.baseUrl}${path}`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+        signal: controller.signal,
+      });
+      const text = await response.text();
+      if (!response.ok) {
+        throw new Error(`API HTTP ${response.status}: ${text.slice(0, 200)}`);
+      }
+      return (text ? JSON.parse(text) : {}) as T;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 }

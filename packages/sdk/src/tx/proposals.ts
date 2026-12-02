@@ -1,5 +1,5 @@
 import { TxBuilderBase } from "./base.js";
-import { address, u64, u8, type Bytes, type TxPayload } from "../payload.js";
+import { address, addresses, u64, u8, type Bytes, type TxPayload } from "../payload.js";
 
 export class ProposalsTx extends TxBuilderBase {
   // -------------------------------------------------------------------------
@@ -254,6 +254,24 @@ export class ProposalsTx extends TxBuilderBase {
   ): TxPayload {
     return this.factory("witness", "cast_vote", [
       address(veToken),
+      address(dao),
+      u64(proposalId),
+      u8(support),
+    ]);
+  }
+
+  /**
+   * Router batch vote: casts votes across multiple veTokens in a single transaction
+   * via `dao_router::dao_proposals::cast_vote_batch`.
+   */
+  castVoteBatch(
+    legacyAddrs: string[],
+    dao: string,
+    proposalId: string | number | bigint,
+    support: 0 | 1 | 2,
+  ): TxPayload {
+    return this.router("dao_proposals", "cast_vote_batch", [
+      addresses(legacyAddrs),
       address(dao),
       u64(proposalId),
       u8(support),

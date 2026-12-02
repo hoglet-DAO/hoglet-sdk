@@ -19,6 +19,11 @@ export class DaoTx extends TxBuilderBase {
     ]);
   }
 
+  /** Static DAO created from a native CoinType via `dao_router::dao_setup::create_dao_static_coin<CoinType>`. */
+  createDaoStaticCoin(coinType: string): TxPayload {
+    return this.router("dao_setup", "create_dao_static_coin", [], [coinType]);
+  }
+
   /** Router shortcut for DAO activation (launcher-born or heritage). */
   activateDao(governanceToken: string): TxPayload {
     return this.router("dao_setup", "activate_dao", [address(governanceToken)]);

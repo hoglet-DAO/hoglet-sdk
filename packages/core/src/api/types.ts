@@ -249,3 +249,53 @@ export interface ApiProtocolStatsQuery {
   orderDirection?: "asc" | "desc";
   network?: string;
 }
+
+// ---------------------------------------------------------------------------
+// Community Polls (Off-chain gasless voting)
+// ---------------------------------------------------------------------------
+
+export interface ApiPollOptionBreakdown {
+  index: number;
+  label: string;
+  voteCount: number;
+  votingPower: string;
+  percentage: number;
+}
+
+export interface ApiPollUserVote {
+  choiceIndex: number;
+  choiceLabel: string;
+  totalPower: string;
+  veTokens: string[];
+}
+
+export interface ApiPollItem {
+  id: string;
+  daoAddress: string;
+  creatorAddress: string;
+  title: string;
+  description: string;
+  options: string[];
+  snapshotEpoch: number;
+  startTime: number;
+  endTime: number;
+  isClosed: boolean;
+  createdAt: string;
+  status: "active" | "closed";
+  totalVotes: number;
+  totalPower: string;
+  totalDaoPower?: string;
+  participationPercentage?: number;
+  optionsBreakdown: ApiPollOptionBreakdown[];
+  userVote?: ApiPollUserVote | null;
+  votedVeTokens?: string[];
+}
+
+export interface ApiPollVoteParams {
+  choiceIndex: number;
+  veTokenAddresses: string[];
+  voterWallet: string;
+  publicKey: string;
+  signature: string;
+  nonce: number;
+}

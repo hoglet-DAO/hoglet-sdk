@@ -4,6 +4,8 @@ import type {
   ApiDaoPage,
   ApiDaoQuery,
   ApiProposal,
+  ApiPollItem,
+  ApiPollVoteParams,
 } from "./types.js";
 import { HttpClient, query } from "./http.js";
 
@@ -97,6 +99,50 @@ export class DaosApi {
     );
     if (Array.isArray(json)) return json;
     return Array.isArray(json.data) ? json.data : [];
+  }
+
+  /**
+   * Community polls for a DAO (gasless off-chain social signaling).
+   * Supports filtering by status ('all' | 'active' | 'closed') and checking voter choices.
+   */
+  async getPolls(
+    daoAddress: string,
+    params: { status?: "all" | "active" | "closed"; voter?: string } = {},
+  ): Promise<ApiPollItem[]> {
+    const q = query({
+      status: params.status || "all",
+      voter: params.voter,
+    });
+    const json = await this.http.get<{ polls?: ApiPollItem[] } | ApiPollItem[]>(
+      `/api/daos/${encodeURIComponent(daoAddress)}/polls${q}`,
+    );
+    if (Array.isArray(json)) return json;
+    return Array.isArray(json.polls) ? json.polls : [];
+  }
+
+  /** Detailed breakdown and stats for a single Community Poll. */
+  async getPoll(
+    daoAddress: string,
+    pollId: string,
+    voter?: string,
+  ): Promise<ApiPollItem | null> {
+    const polls = await this.getPolls(daoAddress, { status: "all", voter });
+    return polls.find((p) => p.id === pollId) ?? null;
+  }
+
+  /**
+   * Cast an off-chain cryptographic veToken vote (0 Gas).
+   * Verified by the edge server against the previous epoch snapshot.
+   */
+  async castPollVote(
+    daoAddress: string,
+    pollId: string,
+    params: ApiPollVoteParams,
+  ): Promise<{ success: boolean; votesCast: number; totalPowerUsed: string }> {
+    return this.http.post<{ success: boolean; votesCast: number; totalPowerUsed: string }>(
+      `/api/daos/${encodeURIComponent(daoAddress)}/polls/${encodeURIComponent(pollId)}/vote`,
+      params,
+    );
   }
 
   /** Escape hatch for other DAO endpoints without adding a typed method. */
