@@ -57,7 +57,21 @@ El multisig legacy solo se lee, no se construyen transacciones nuevas.
 
 **Treasury/Coin**: `wrapDaoCoin(dao, coinType)` (`dao_factory::anchor::wrap`,
 live on mainnet) y `proposeTreasuryTransferCoin(...)` con type argument
-(`dao_proposals::propose_treasury_transfer_coin`; verifica que esté desplegado
-antes de usarlo).
+(**experimental**: `dao_proposals::propose_treasury_transfer_coin`; verifica que
+esté desplegado y simula antes de usarlo).
+
+## Serialización BCS
+
+```ts
+import { serializeArgsHex } from "@hoglet/sdk";
+
+const payload = tx.proposeTreasuryTransfer(...);
+const args = serializeArgsHex(payload); // ["0x...", ...]
+// wallet/bot: firma con `args` como argumentos BCS
+```
+
+Las firmas registradas hoy cubren gobernanza, propuestas, locks, scripts, vault y multisig. Si `serializeArgsHex` lanza `No argument types registered`, añade la firma a `signatures.ts`; no adivines el BCS. `simulateEntryFunction` usa este serializador y revisa `vm_status`/`success`, no solo el HTTP.
+
+Para un script estático usa `proposeStaticScript(...)` o `emptyArgsCommitment()`; el commitment es `keccak256(empty)`, no un string vacío.
 
 El SDK nunca firma ni custodia llaves: devuelve el payload para tu wallet o bot.

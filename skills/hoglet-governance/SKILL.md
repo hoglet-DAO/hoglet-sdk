@@ -32,7 +32,8 @@ description: "Use when reading or operating Hoglet DAO governance on Supra: DAO 
 import { resolveConfig } from "@hoglet/core";
 import { HogletTx } from "@hoglet/sdk";
 
-const config = resolveConfig({ network: "testnet" });
+// Set HOGLET_NETWORK=mainnet in the worker; the default is testnet.
+const config = resolveConfig();
 const tx = new HogletTx(config);
 
 const vote = tx.proposals.castVote(veToken, dao, proposalId, 1); // 0 against, 1 for, 2 abstain
@@ -48,7 +49,7 @@ Proposal creation helpers take many arguments; use the exported TypeScript signa
 
 ## Signing
 
-Follow `../references/star-key-signing.md`.
+Serialize the payload with `serializeArgsHex(payload)` and show the decoded summary before signing. If it throws `No argument types registered`, stop: add the signature to the SDK; do not hand-roll BCS. Then follow `../references/star-key-signing.md`.
 
 ## Guardrails
 

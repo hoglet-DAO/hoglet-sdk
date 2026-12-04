@@ -1,0 +1,14 @@
+{
+  "network": "testnet",
+  "allowedFunctions": [
+    "0x81d6612bb40d99e79fa99114a82953a3a19971b37b147ea269ce4a535288fbb8::dao_proposals::propose_treasury_transfer",
+    "0x81d6612bb40d99e79fa99114a82953a3a19971b37b147ea269ce4a535288fbb8::witness::cast_vote"
+  ],
+  "allowedTypeArguments": ["0x1::supra_coin::SupraCoin"],
+  "allowedRecipients": [],
+  "maxTreasuryMove": "100000000",
+  "cooldownSeconds": 21600,
+  "stateFile": "~/.hoglet-signer/state.json",
+  "dryRun": true,
+  "privateKeyEnv": "HOGLET_SIGNER_PRIVATE_KEY"
+}

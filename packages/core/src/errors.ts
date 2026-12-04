@@ -27,6 +27,12 @@ function extractStatus(message: string): number | null {
   return null;
 }
 
+/** True only for a Move abort/VM error, not a timeout or HTTP/network failure. */
+export function isMoveAbort(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /move vm error|sub status|abort(?:ed)?\b/i.test(message);
+}
+
 export function describeMoveError(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
   const status = extractStatus(message);

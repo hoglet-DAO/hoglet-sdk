@@ -1,12 +1,12 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { err, ok, reader } from "../context.js";
+import { zAddress, err, ok, reader } from "../context.js";
 
 export function registerMultisigTools(server: McpServer): void {
   server.tool(
     "get_multisig",
     "Native Supra multisig (v2): owners, signature threshold, timeout and sequence numbers. Use get_multisig_pending for the queue.",
-    { multisigAddress: z.string().describe("Multisig account address") },
+    { multisigAddress: zAddress.describe("Multisig account address") },
     async ({ multisigAddress }) => {
       try {
         const account = await reader.getMultisigAccount(multisigAddress);
@@ -20,7 +20,7 @@ export function registerMultisigTools(server: McpServer): void {
   server.tool(
     "get_user_multisigs",
     "Multisigs registered to a user in the v2 registry.",
-    { user: z.string().describe("User address") },
+    { user: zAddress.describe("User address") },
     async ({ user }) => {
       try {
         const multisigs = await reader.getUserMultisigs(user);
@@ -34,7 +34,7 @@ export function registerMultisigTools(server: McpServer): void {
   server.tool(
     "get_multisig_pending",
     "Pending v2 multisig transactions with approvals/rejections and the stored payload (execution is a multi-ed25519 multisig transaction, not an entry function).",
-    { multisigAddress: z.string().describe("Multisig account address") },
+    { multisigAddress: zAddress.describe("Multisig account address") },
     async ({ multisigAddress }) => {
       try {
         const pending = await reader.getMultisigPending(multisigAddress);
@@ -61,7 +61,7 @@ export function registerMultisigTools(server: McpServer): void {
   server.tool(
     "predict_multisig_address",
     "Address of the next native multisig that a creator would deploy.",
-    { creator: z.string().describe("Creator address") },
+    { creator: zAddress.describe("Creator address") },
     async ({ creator }) => {
       try {
         const predicted = await reader.getNextMultisigAddress(creator);
@@ -76,8 +76,8 @@ export function registerMultisigTools(server: McpServer): void {
     "is_multisig_owner",
     "Whether an address is an owner of a given multisig (useful for contract-control checks).",
     {
-      user: z.string().describe("Address to check"),
-      multisigAddress: z.string().describe("Multisig account address"),
+      user: zAddress.describe("Address to check"),
+      multisigAddress: zAddress.describe("Multisig account address"),
     },
     async ({ user, multisigAddress }) => {
       try {
@@ -95,7 +95,7 @@ export function registerMultisigTools(server: McpServer): void {
   server.tool(
     "get_legacy_multisigs",
     "Legacy (custom) multisigs for a user. Read-only compatibility; new wallets use v2.",
-    { user: z.string().describe("User address") },
+    { user: zAddress.describe("User address") },
     async ({ user }) => {
       try {
         const [ids, multisigs] = await Promise.all([

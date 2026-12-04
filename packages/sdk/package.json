@@ -1,6 +1,6 @@
 {
     "name":  "@hoglet/sdk",
-    "version":  "0.2.6",
+    "version":  "0.3.1",
     "description":  "Hoglet transaction builders (launcher, AMM, farm, vault, multisig, zap, governance). Signer-agnostic: never signs.",
     "homepage": "https://hoglet.xyz",
     "repository": {
@@ -30,7 +30,7 @@
     "scripts":  {
                     "clean":  "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
                     "build":  "pnpm run clean && tsc -p tsconfig.json",
-                    "test":  "node --test test/builders.test.mjs",
+                    "test":  "node --test test/*.test.mjs",
                     "prepublishOnly":  "pnpm run build"
                 },
     "dependencies":  {

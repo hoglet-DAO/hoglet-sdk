@@ -1,16 +1,15 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { err, ok, reader } from "../context.js";
+import { zAddress, err, ok, reader } from "../context.js";
 
 export function registerAmmTools(server: McpServer): void {
   server.tool(
     "quote_amm_exact_out",
     "Quote the input needed for an exact AMM output amount (get_amounts_in), with price impact.",
     {
-      outputToken: z.string().describe("FA metadata address you want to receive"),
+      outputToken: zAddress.describe("FA metadata address you want to receive"),
       amountOut: z.string().describe("Exact output amount in raw base units"),
-      inputToken: z
-        .string()
+      inputToken: zAddress
         .optional()
         .describe("FA metadata paid (defaults to WSUP)"),
     },
@@ -70,8 +69,8 @@ export function registerAmmTools(server: McpServer): void {
     "get_amm_reserves",
     "On-chain reserves for a token pair (factory::get_reserves).",
     {
-      tokenA: z.string().describe("First FA metadata address"),
-      tokenB: z.string().describe("Second FA metadata address"),
+      tokenA: zAddress.describe("First FA metadata address"),
+      tokenB: zAddress.describe("Second FA metadata address"),
     },
     async ({ tokenA, tokenB }) => {
       try {
@@ -90,8 +89,8 @@ export function registerAmmTools(server: McpServer): void {
     "get_amm_pair",
     "Resolve the on-chain pair address for two tokens (null when no pool exists).",
     {
-      tokenA: z.string().describe("First FA metadata address"),
-      tokenB: z.string().describe("Second FA metadata address"),
+      tokenA: zAddress.describe("First FA metadata address"),
+      tokenB: zAddress.describe("Second FA metadata address"),
     },
     async ({ tokenA, tokenB }) => {
       try {

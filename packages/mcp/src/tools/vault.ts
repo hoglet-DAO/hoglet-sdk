@@ -1,14 +1,13 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { err, ok, reader } from "../context.js";
+import { zAddress, err, ok, reader } from "../context.js";
 
 export function registerVaultTools(server: McpServer): void {
   server.tool(
     "get_contract_control",
     "Who controls a deployed contract (dao_contracts_vault): admin, creator, EOA proxy, renouncement and cryptographic freeze status. Use this instead of treating a tombstone as immutable.",
     {
-      contractAddress: z
-        .string()
+      contractAddress: zAddress
         .describe("Published package / managed account address"),
     },
     async ({ contractAddress }) => {
@@ -23,7 +22,7 @@ export function registerVaultTools(server: McpServer): void {
   server.tool(
     "get_eoa_security_status",
     "Security status of an EOA per the vault: unmanaged, permanently_renounced, dao_governed or hazard_key_still_active (renounce NOT effective).",
-    { eoaAddress: z.string().describe("Externally owned account address") },
+    { eoaAddress: zAddress.describe("Externally owned account address") },
     async ({ eoaAddress }) => {
       try {
         const [status, keyAnnihilated, permanentlyImmutable] =
@@ -48,7 +47,7 @@ export function registerVaultTools(server: McpServer): void {
     "get_creator_contracts",
     "Contracts deployed or donated by a creator, as recorded in the vault catalog.",
     {
-      creatorAddress: z.string().describe("Creator address"),
+      creatorAddress: zAddress.describe("Creator address"),
       limit: z
         .number()
         .int()
@@ -105,7 +104,7 @@ export function registerVaultTools(server: McpServer): void {
     "predict_contract_address",
     "Deterministic address the vault will publish to for a (creator, label) pair. Read-only derivation; no deployment.",
     {
-      creatorAddress: z.string().describe("Creator address"),
+      creatorAddress: zAddress.describe("Creator address"),
       label: z.string().describe("Package label (1..=64 UTF-8 bytes)"),
     },
     async ({ creatorAddress, label }) => {

@@ -1,5 +1,6 @@
 import { toBytesHex } from "@hoglet/core";
 import { TxBuilderBase } from "./base.js";
+import { argTypesFor } from "../signatures.js";
 import { address, u64, type Bytes, type TxPayload } from "../payload.js";
 
 const DEFAULT_TIMEOUT_SECONDS = 7 * 24 * 60 * 60;
@@ -32,10 +33,12 @@ function bytesArg(value: Bytes): string {
 
 export class MultisigTx extends TxBuilderBase {
   private registry(fn: string, args: unknown[]): TxPayload {
+    const functionId = `${this.config.contracts.multisigV2}::multisig_registry::${fn}`;
     return {
-      function: `${this.config.contracts.multisigV2}::multisig_registry::${fn}`,
+      function: functionId,
       typeArguments: [],
       functionArguments: args,
+      argumentTypes: argTypesFor(functionId),
     };
   }
 

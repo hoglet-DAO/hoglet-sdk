@@ -60,6 +60,7 @@ export class GaugesTx extends TxBuilderBase {
    */
   depositBribeCoin(
     dao: string,
+    epoch: string | number | bigint,
     gaugeId: string | number | bigint,
     amount: string | number | bigint,
     coinType: string,
@@ -67,11 +68,7 @@ export class GaugesTx extends TxBuilderBase {
     return this.router(
       "dao_bribe",
       "deposit_bribe_coin",
-      [
-        address(dao),
-        u64(gaugeId),
-        u64(amount),
-      ],
+      [address(dao), u64(epoch), u64(gaugeId), u64(amount)],
       [coinType],
     );
   }

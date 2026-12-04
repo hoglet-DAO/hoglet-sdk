@@ -120,18 +120,18 @@ test("createDaoStaticCoin carries the CoinType argument", () => {
   assert.deepEqual(payload.functionArguments, []);
 });
 
-test("depositBribeCoin encodes coin type, dao, gaugeId, and amount", () => {
-  const payload = tx.gauges.depositBribeCoin(A, 1, 500, "0x1::supra_coin::SupraCoin");
+test("depositBribeCoin encodes coin type, dao, epoch, gaugeId, and amount", () => {
+  const payload = tx.gauges.depositBribeCoin(A, 7, 1, 500, "0x1::supra_coin::SupraCoin");
   assert.equal(payload.function, `${config.contracts.daoRouter}::dao_bribe::deposit_bribe_coin`);
   assert.deepEqual(payload.typeArguments, ["0x1::supra_coin::SupraCoin"]);
-  assert.deepEqual(payload.functionArguments, [A, "1", "500"]);
+  assert.deepEqual(payload.functionArguments, [A, "7", "1", "500"]);
 });
 
 test("createLockFromCoins carries CoinType and encodes params", () => {
-  const payload = tx.locks.createLockFromCoins(A, 1000, 4, "0x1::supra_coin::SupraCoin");
+  const payload = tx.locks.createLockFromCoins(1000, 4, "0x1::supra_coin::SupraCoin");
   assert.equal(payload.function, `${config.contracts.daoRouter}::dao_staking::create_lock_from_coins`);
   assert.deepEqual(payload.typeArguments, ["0x1::supra_coin::SupraCoin"]);
-  assert.deepEqual(payload.functionArguments, [A, "1000", "4"]);
+  assert.deepEqual(payload.functionArguments, ["1000", "4"]);
 });
 
 test("castVoteBatch encodes addresses array, dao, proposalId, and support", () => {

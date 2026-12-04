@@ -22,9 +22,9 @@ test("contract addresses are centralized and complete", () => {
     ammRouter: "0x3045d27b5fada1e30897a741fb184e48ef0bff3717aea23918ebc1e5c7153083",
     wsup: "0x3db05342523bd72817b09f264761a7621eeb21d0960d9676ba5ce14651b17c43",
     vault: "0x06dc465fc9c70df95df1e1c0b1fb44d72d70a2f0479dd8ee8158e79e8a6f171a",
-    multisigV2: "0xe7572de52f8b92f88b7164558369cf1da822dc0842b652364d7278999cdcd64c",
+    multisigV2: "0x282877b5f4a41d29bd38c7d94f6d1620b9c4c0bb01373b38d0f4a1270bf80f8b",
     multisigLegacy: "0x5d7f79da44885dfd543f81139cff25fb43121e7ae03ebd720f9ac9e6449dd1a5",
-    nftWrapper: "0x2926688850d36e736b1b80bdafaafffba51da5e8cac98d721380e70f0f568d56",
+    nftWrapper: "0x819e8ff531109139a3e392528bd692e1d78dbc47f80031c594ef3e40a9f8051b",
   };
   assert.deepEqual({ ...CONTRACTS }, expected);
 });

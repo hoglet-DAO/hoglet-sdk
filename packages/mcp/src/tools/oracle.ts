@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { err, ok, reader } from "../context.js";
+import { zAddress, err, ok, reader } from "../context.js";
 
 export function registerOracleTools(server: McpServer): void {
   server.tool(
@@ -37,8 +37,8 @@ export function registerOracleTools(server: McpServer): void {
     "consult_oracle_twap",
     "Query on-chain TWAP price from amm_oracle_v2 (Q64.64 raw and decoded decimal).",
     {
-      tokenIn: z.string().describe("Input FA metadata address"),
-      tokenOut: z.string().describe("Output FA metadata address"),
+      tokenIn: zAddress.describe("Input FA metadata address"),
+      tokenOut: zAddress.describe("Output FA metadata address"),
       useRouterFallback: z
         .boolean()
         .optional()

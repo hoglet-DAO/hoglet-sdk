@@ -21,6 +21,7 @@ export { GaugesReader } from "./reader/gauges.js";
 export { LauncherReader } from "./reader/launcher.js";
 export { AmmReader } from "./reader/amm.js";
 export { GovernanceReader } from "./reader/governance.js";
+export type { OnChainProposal } from "./reader/governance.js";
 export { VaultReader } from "./reader/vault.js";
 export { FarmReader } from "./reader/farm.js";
 export type { FarmPoolRef } from "./reader/farm.js";

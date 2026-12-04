@@ -1,14 +1,14 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { err, ok, reader } from "../context.js";
+import { zAddress, err, ok, reader } from "../context.js";
 
 export function registerExtrasTools(server: McpServer): void {
   server.tool(
     "get_collection_boost",
     "Boost (bps) configured for an NFT collection in a DAO (dao_boost registry).",
     {
-      daoAddress: z.string().describe("DAO account address"),
-      collectionAddress: z.string().describe("NFT collection address"),
+      daoAddress: zAddress.describe("DAO account address"),
+      collectionAddress: zAddress.describe("NFT collection address"),
     },
     async ({ daoAddress, collectionAddress }) => {
       try {
@@ -27,9 +27,8 @@ export function registerExtrasTools(server: McpServer): void {
     "get_boost_registry",
     "Boost registry metadata for a DAO: size, hard cap (bps) and whether a collection is boosted.",
     {
-      daoAddress: z.string().describe("DAO account address"),
-      collectionAddress: z
-        .string()
+      daoAddress: zAddress.describe("DAO account address"),
+      collectionAddress: zAddress
         .optional()
         .describe("Optional collection to check"),
     },
@@ -83,7 +82,7 @@ export function registerExtrasTools(server: McpServer): void {
     "is_script_approved",
     "Whether a DAO has allow-listed a script (dao_scripts::vault::is_approved).",
     {
-      daoAddress: z.string().describe("DAO account address"),
+      daoAddress: zAddress.describe("DAO account address"),
       scriptId: z.number().int().nonnegative().describe("Script id"),
     },
     async ({ daoAddress, scriptId }) => {
@@ -102,7 +101,7 @@ export function registerExtrasTools(server: McpServer): void {
   server.tool(
     "is_token_tax_active",
     "Whether a DAO smart token currently charges transfer tax (dao_tokens::smart_token).",
-    { tokenAddress: z.string().describe("Token metadata address") },
+    { tokenAddress: zAddress.describe("Token metadata address") },
     async ({ tokenAddress }) => {
       try {
         const [isSmartToken, taxActive] = await Promise.all([
@@ -120,8 +119,8 @@ export function registerExtrasTools(server: McpServer): void {
     "is_token_blacklisted",
     "Whether an account is blacklisted on a DAO smart token (token, account).",
     {
-      tokenAddress: z.string().describe("Token metadata address"),
-      account: z.string().describe("Account to check"),
+      tokenAddress: zAddress.describe("Token metadata address"),
+      account: zAddress.describe("Account to check"),
     },
     async ({ tokenAddress, account }) => {
       try {

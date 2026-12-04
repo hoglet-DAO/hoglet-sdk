@@ -1,4 +1,5 @@
 import { ReaderContext, asString, optionAddress } from "./context.js";
+import { isMoveAbort } from "../errors.js";
 import type { ApiDaoQuery, ApiDaoPage } from "../api/types.js";
 import type {
   ApiDao,
@@ -22,7 +23,10 @@ export class DaosReader extends ReaderContext {
       active = await this.viewOne<boolean>(this.factory("charter", "is_active"), [
         daoAddress,
       ]);
-    } catch {
+    } catch (error) {
+      // Only a Move abort means "no DaoConfig". A timeout/HTTP 500 must not
+      // turn a real DAO into "unknown" (the agent would stop proposing).
+      if (!isMoveAbort(error)) throw error;
       const curator = await this.getCurator();
       return {
         daoAddress,
@@ -61,6 +65,14 @@ export class DaosReader extends ReaderContext {
         "Static DAO under curatorship: treasury/NFT proposals work, but config, guardian and script changes require blessing (charter::bless_dao).";
     }
 
+    if (
+      typeof active === "boolean" &&
+      (blessed === undefined || inflationary === undefined)
+    ) {
+      note =
+        "DAO exists, but some status reads failed. Retry before making a decision.";
+    }
+
     return {
       daoAddress,
       isActive: typeof active === "boolean" ? active : null,
@@ -90,7 +102,9 @@ export class DaosReader extends ReaderContext {
     const [metadata, status, apiDaos] = await Promise.all([
       this.getTokenMetadata(tokenAddress),
       this.getDaoStatus(daoAddress),
-      this.api.daos.getDaos(),
+      // Search by the DAO address: the list endpoint is paginated, so a plain
+      // getDaos() misses DAOs outside the first page.
+      this.api.daos.getDaos({ search: daoAddress, limit: 5 }),
     ]);
     const apiDao = apiDaos.find(
       (d) => d.daoAddress?.toLowerCase() === daoAddress.toLowerCase(),

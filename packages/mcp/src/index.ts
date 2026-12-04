@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Hoglet MCP Server (read-only, v0.3.0)
+ * Hoglet MCP Server (read-only, v0.3.7)
  *
  * Exposes Hoglet (Supra) to AI assistants: DAOs, curatorship/blessing status,
  * bonding curves, gauges, epochs, AMM quotes, contract-vault control and the

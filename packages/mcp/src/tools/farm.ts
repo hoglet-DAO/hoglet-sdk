@@ -1,11 +1,11 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { err, ok, reader } from "../context.js";
+import { zAddress, err, ok, reader } from "../context.js";
 
 const POOL_FIELDS = {
-  creator: z.string().describe("Address that registered the pool"),
-  stakeToken: z.string().describe("Staked FA metadata address"),
-  rewardToken: z.string().describe("Reward FA metadata address"),
+  creator: zAddress.describe("Address that registered the pool"),
+  stakeToken: zAddress.describe("Staked FA metadata address"),
+  rewardToken: zAddress.describe("Reward FA metadata address"),
 };
 
 export function registerFarmTools(server: McpServer): void {
@@ -30,7 +30,7 @@ export function registerFarmTools(server: McpServer): void {
   server.tool(
     "get_farm_position",
     "User position in a swap-farm pool: staked, pending rewards, boost amount and boost flag.",
-    { ...POOL_FIELDS, user: z.string().describe("User address") },
+    { ...POOL_FIELDS, user: zAddress.describe("User address") },
     async ({ creator, stakeToken, rewardToken, user }) => {
       try {
         const position = await reader.getFarmPosition(

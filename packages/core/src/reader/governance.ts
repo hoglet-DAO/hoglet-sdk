@@ -1,7 +1,71 @@
 import { ReaderContext, asNumber, asString } from "./context.js";
 import type { ProposalDetails, VeInfo } from "../types.js";
 
+export interface OnChainProposal {
+  proposalId: number;
+  proposer: string;
+  startTime: string;
+  endTime: string;
+  eta: string;
+  executed: boolean;
+  canceled: boolean;
+  state: number;
+  status: string;
+  forVotes: string;
+  againstVotes: string;
+  abstainVotes: string;
+}
+
+const PROPOSAL_STATUS = [
+  "Pending",
+  "Active",
+  "Canceled",
+  "Defeated",
+  "Succeeded",
+  "Queued",
+  "Executed",
+] as const;
+
 export class GovernanceReader extends ReaderContext {
+  /** Number of proposals ever created by this DAO (`charter::get_proposal_count`). */
+  async getProposalCount(daoAddress: string): Promise<number> {
+    const raw = await this.viewOne<number>(
+      this.factory("charter", "get_proposal_count"),
+      [daoAddress],
+    );
+    return asNumber(raw ?? 0);
+  }
+
+  /**
+   * On-chain proposal history, newest first. IDs are sequential from 1, so
+   * the last `limit` proposals are read directly. This is the fallback when
+   * the indexer is unavailable; metadata URIs come from the index only.
+   */
+  async getProposalsOnChain(
+    daoAddress: string,
+    limit = 50,
+  ): Promise<OnChainProposal[]> {
+    if (!Number.isSafeInteger(limit) || limit <= 0) {
+      throw new Error(`limit must be a positive integer: ${limit}`);
+    }
+    const count = await this.getProposalCount(daoAddress);
+    const first = Math.max(1, count - limit + 1);
+    const proposals: OnChainProposal[] = [];
+    for (let id = first; id <= count; id += 1) {
+      const [details, state] = await Promise.all([
+        this.getProposalDetails(daoAddress, id),
+        this.getProposalState(daoAddress, id),
+      ]);
+      proposals.push({
+        proposalId: id,
+        ...details,
+        state,
+        status: PROPOSAL_STATUS[state] ?? `Unknown(${state})`,
+      });
+    }
+    return proposals.reverse();
+  }
+
   async getProposalDetails(
     daoAddress: string,
     proposalId: string | number,

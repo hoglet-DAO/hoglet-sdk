@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { UNTRUSTED_NOTE, err, ok, reader } from "../context.js";
+import { zAddress, UNTRUSTED_NOTE, err, ok, reader } from "../context.js";
 
 export function registerDaoTools(server: McpServer): void {
   server.tool(
@@ -60,12 +60,47 @@ export function registerDaoTools(server: McpServer): void {
 
   server.tool(
     "get_dao_proposals",
-    "Indexed proposal history for a DAO (status, votes, metadata URI). Historical data lives off-chain; on-chain reads remain authoritative for live state.",
-    { daoAddress: z.string().describe("DAO account address") },
+    "Proposal history for a DAO (status, votes, metadata URI). Tries the index first and falls back to on-chain views for the latest 50 proposals.",
+    { daoAddress: zAddress.describe("DAO account address") },
     async ({ daoAddress }) => {
       try {
-        const proposals = await reader.api.daos.getProposals(daoAddress);
-        return ok({ count: proposals.length, proposals });
+        let proposals: unknown[] = [];
+        let source = "index";
+        try {
+          proposals = await reader.api.daos.getProposals(daoAddress);
+        } catch {
+          proposals = [];
+        }
+
+        if (proposals.length === 0) {
+          const onchain = await reader.getProposalsOnChain(daoAddress);
+          proposals = onchain.map((proposal) => ({
+            id: `onchain-${proposal.proposalId}`,
+            daoAddress,
+            proposalId: proposal.proposalId,
+            proposerAddress: proposal.proposer,
+            metadataUri: "",
+            executionHash: "",
+            status: proposal.status,
+            votesFor: proposal.forVotes,
+            votesAgainst: proposal.againstVotes,
+            abstainVotes: proposal.abstainVotes,
+            createdAt: null,
+            startTime: proposal.startTime,
+            endTime: proposal.endTime,
+          }));
+          source = "on-chain";
+        }
+
+        return ok({
+          count: proposals.length,
+          source,
+          proposals,
+          note:
+            source === "on-chain"
+              ? "Index unavailable or empty; latest proposals read on-chain. Metadata URIs are not available on-chain."
+              : UNTRUSTED_NOTE,
+        });
       } catch (error) {
         return err(error);
       }
@@ -89,7 +124,7 @@ export function registerDaoTools(server: McpServer): void {
   server.tool(
     "get_dao",
     "Resolve a governance token to its DAO and return on-chain metadata plus curatorship/blessing status.",
-    { tokenAddress: z.string().describe("Governance token FA metadata address") },
+    { tokenAddress: zAddress.describe("Governance token FA metadata address") },
     async ({ tokenAddress }) => {
       try {
         const dao = await reader.getDao(tokenAddress);
@@ -106,7 +141,7 @@ export function registerDaoTools(server: McpServer): void {
   server.tool(
     "get_dao_status",
     "Governance status of a DAO: active, blessed, inflationary, guardian and factory curator. Explains what is blocked while under curatorship.",
-    { daoAddress: z.string().describe("DAO account address") },
+    { daoAddress: zAddress.describe("DAO account address") },
     async ({ daoAddress }) => {
       try {
         return ok({ status: await reader.getDaoStatus(daoAddress) });
@@ -120,7 +155,7 @@ export function registerDaoTools(server: McpServer): void {
     "get_gauges",
     "List a DAO's emission gauges with their staking token, votes and active state (inactive gauges reject votes).",
     {
-      daoAddress: z.string().describe("DAO account address"),
+      daoAddress: zAddress.describe("DAO account address"),
       epoch: z
         .number()
         .int()
@@ -153,7 +188,7 @@ export function registerDaoTools(server: McpServer): void {
     "get_gauge_active",
     "Whether a gauge can receive votes/emissions. Birth-inactive gauges reject votes on-chain.",
     {
-      daoAddress: z.string().describe("DAO account address"),
+      daoAddress: zAddress.describe("DAO account address"),
       gaugeId: z.number().int().nonnegative().describe("Sequential gauge id"),
     },
     async ({ daoAddress, gaugeId }) => {
@@ -181,7 +216,7 @@ export function registerDaoTools(server: McpServer): void {
   server.tool(
     "get_token_metadata",
     "Resolve an FA token's symbol, name, decimals and icon. Accepts Metadata or FungibleStore addresses.",
-    { faAddress: z.string().describe("FA metadata address or FungibleStore address") },
+    { faAddress: zAddress.describe("FA metadata address or FungibleStore address") },
     async ({ faAddress }) => {
       try {
         const metadata = await reader.getTokenMetadata(faAddress);

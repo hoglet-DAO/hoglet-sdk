@@ -59,7 +59,7 @@ Servidor **MCP (Model Context Protocol) read-only** para que asistentes IA
 | `is_nft_wrapped` | Si un token DA fue emitido por el wrapper |
 | `get_collection_boost` | Boost (bps) de una colección en una DAO |
 | `get_boost_registry` | Tamaño, hard cap y estado del registry de boosts |
-| `get_dao_script` | Hash, CID, args y auditoría de un script |
+| `get_dao_script` | Hash, CID, `hasArgs` y auditoría de un script |
 | `list_dao_scripts` | Config y cantidad de scripts de la librería |
 | `is_script_approved` | Si una DAO allow-listeó un script |
 | `is_token_tax_active` | Si un smart token cobra tax |

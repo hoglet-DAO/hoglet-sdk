@@ -1,0 +1,48 @@
+{
+  "name": "@hoglet/signer",
+  "version": "0.1.1",
+  "description": "Policy-enforcing CLI signer for Hoglet agents: serializes, simulates and signs unsigned @hoglet/sdk payloads.",
+  "homepage": "https://hoglet.xyz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hoglet-DAO/hoglet-sdk.git",
+    "directory": "packages/signer"
+  },
+  "bugs": {
+    "url": "https://github.com/hoglet-DAO/hoglet-sdk/issues"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "hoglet-signer": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "license": "Apache-2.0",
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "pnpm run clean && tsc -p tsconfig.json",
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "pnpm run build"
+  },
+  "dependencies": {
+    "@hoglet/core": "workspace:*",
+    "@hoglet/sdk": "workspace:*",
+    "supra-l1-sdk": "^5.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.5.0"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

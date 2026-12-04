@@ -1,5 +1,13 @@
 import { TxBuilderBase } from "./base.js";
-import { address, addresses, u64, u8, type Bytes, type TxPayload } from "../payload.js";
+import {
+  EMPTY_ARGS_COMMITMENT,
+  address,
+  addresses,
+  u64,
+  u8,
+  type Bytes,
+  type TxPayload,
+} from "../payload.js";
 
 export class ProposalsTx extends TxBuilderBase {
   // -------------------------------------------------------------------------
@@ -30,6 +38,9 @@ export class ProposalsTx extends TxBuilderBase {
    * Treasury transfer paid from a native Coin via its paired FA
    * (`propose_treasury_transfer_coin<CoinType>`). Source is wired; the
    * deployment may lag behind (not in the on-chain ABI yet).
+   *
+   * @experimental This wrapper is not verified against a deployed router.
+   * Simulate it and confirm the function exists before relying on it.
    */
   proposeTreasuryTransferCoin(
     veToken: string,
@@ -187,7 +198,10 @@ export class ProposalsTx extends TxBuilderBase {
     ]);
   }
 
-  /** Type-8 script proposal (requires a guardian and the script allow-listed). */
+  /**
+   * Type-8 script proposal (requires a guardian and the script allow-listed).
+   * `argsCommitment` must be the 32-byte keccak256 commitment, not raw args.
+   */
   proposeScript(
     veToken: string,
     dao: string,
@@ -204,6 +218,27 @@ export class ProposalsTx extends TxBuilderBase {
       u64(scriptId),
       argsCommitment,
     ]);
+  }
+
+  /**
+   * Type-8 proposal for a static script (`has_args = false`). The on-chain
+   * commitment must be `keccak256(empty)`, not an empty string.
+   */
+  proposeStaticScript(
+    veToken: string,
+    dao: string,
+    title: string,
+    descriptionHash: Bytes,
+    scriptId: string | number | bigint,
+  ): TxPayload {
+    return this.proposeScript(
+      veToken,
+      dao,
+      title,
+      descriptionHash,
+      scriptId,
+      EMPTY_ARGS_COMMITMENT,
+    );
   }
 
   /**

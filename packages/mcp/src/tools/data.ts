@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { UNTRUSTED_NOTE, err, ok, reader } from "../context.js";
+import { zAddress, UNTRUSTED_NOTE, err, ok, reader } from "../context.js";
 
 const RESOLUTIONS = ["1m", "5m", "15m", "1h", "4h", "1d"] as const;
 
@@ -35,8 +35,8 @@ export function registerDataTools(server: McpServer): void {
     {
       search: z.string().optional().describe("Pair id or token symbols"),
       verified: z.boolean().optional().describe("Only verified pairs"),
-      token0: z.string().optional().describe("Exact token0 id"),
-      token1: z.string().optional().describe("Exact token1 id"),
+      token0: zAddress.optional().describe("Exact token0 id"),
+      token1: zAddress.optional().describe("Exact token1 id"),
       sortBy: z
         .enum(["default", "apr", "tvl", "volume"])
         .optional()
@@ -132,7 +132,7 @@ export function registerDataTools(server: McpServer): void {
   server.tool(
     "get_launch_project",
     "Indexed metadata for one launchpad token, with an on-chain name/symbol fallback when it is not indexed yet.",
-    { tokenAddress: z.string().describe("Launched token metadata address") },
+    { tokenAddress: zAddress.describe("Launched token metadata address") },
     async ({ tokenAddress }) => {
       try {
         const project = await reader.api.launch.getProject(tokenAddress);
@@ -150,7 +150,7 @@ export function registerDataTools(server: McpServer): void {
     "get_token_holders",
     "Top holders of an indexed token with pagination (launch.hoglet.xyz). May be empty for tokens not yet indexed.",
     {
-      tokenAddress: z.string().describe("Token metadata address"),
+      tokenAddress: zAddress.describe("Token metadata address"),
       page: z.number().int().positive().optional(),
       limit: z.number().int().positive().max(100).optional(),
     },
@@ -171,7 +171,7 @@ export function registerDataTools(server: McpServer): void {
     "get_ohlc",
     "OHLC candles for a token from the Hoglet charts API (1m..1d).",
     {
-      tokenAddress: z.string().describe("Token metadata address"),
+      tokenAddress: zAddress.describe("Token metadata address"),
       resolution: z.enum(RESOLUTIONS).optional().describe("Default 1h"),
     },
     async ({ tokenAddress, resolution }) => {

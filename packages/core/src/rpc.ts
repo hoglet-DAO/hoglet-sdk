@@ -51,8 +51,11 @@ export class RpcClient {
         { method: "GET" },
       );
       return ((json as { data?: T }).data ?? null) as T | null;
-    } catch {
-      return null;
+    } catch (error) {
+      // Only a missing resource means null. A timeout/500 must surface, or
+      // callers report a real account as "not found" during an RPC outage.
+      if (error instanceof Error && /^HTTP 404\b/.test(error.message)) return null;
+      throw error;
     }
   }
 

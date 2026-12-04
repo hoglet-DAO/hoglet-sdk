@@ -1,14 +1,14 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { err, ok, reader } from "../context.js";
+import { zAddress, err, ok, reader } from "../context.js";
 
 export function registerSwapTools(server: McpServer): void {
   server.tool(
     "get_swap_path",
     "Best AMM route between two tokens (possibly multi-hop) from the swap app's pool graph. Use it before quoting/executing a swap.",
     {
-      tokenIn: z.string().describe("FA metadata address paid"),
-      tokenOut: z.string().describe("FA metadata address received"),
+      tokenIn: zAddress.describe("FA metadata address paid"),
+      tokenOut: zAddress.describe("FA metadata address received"),
       amount: z
         .string()
         .optional()

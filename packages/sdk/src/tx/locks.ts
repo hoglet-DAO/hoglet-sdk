@@ -14,9 +14,12 @@ export class LocksTx extends TxBuilderBase {
     ]);
   }
 
-  /** Creates a veToken lock directly from native CoinType via `dao_router::dao_staking::create_lock_from_coins<CoinType>`. */
+  /**
+   * Creates a veToken lock directly from native CoinType via
+   * `dao_router::dao_staking::create_lock_from_coins<CoinType>`. The DAO is
+   * derived from the CoinType; `main` does not take a DAO address.
+   */
   createLockFromCoins(
-    dao: string,
     amount: string | number | bigint,
     lockEpochs: string | number | bigint,
     coinType: string,
@@ -24,11 +27,7 @@ export class LocksTx extends TxBuilderBase {
     return this.router(
       "dao_staking",
       "create_lock_from_coins",
-      [
-        address(dao),
-        u64(amount),
-        u64(lockEpochs),
-      ],
+      [u64(amount), u64(lockEpochs)],
       [coinType],
     );
   }

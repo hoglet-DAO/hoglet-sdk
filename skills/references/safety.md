@@ -11,7 +11,7 @@ These rules apply to every Hoglet skill.
 ## Hard rules
 
 1. Never ask for a seed phrase, private key, or keystore file.
-2. Never auto-sign or auto-submit a transaction. Show a summary and require explicit confirmation.
+2. Never auto-sign or auto-submit a transaction. Show a summary and require explicit confirmation. Exception: a DAO owner may explicitly enable auto-submit and sign a worker policy with limits (allowed types, max treasury move, one active proposal); only that signed policy overrides this rule.
 3. Test on **testnet** first. Mainnet requires an explicit user instruction.
 4. Verify the network, chain ID, contract address, function, arguments, slippage, and gas before signing.
 5. Simulate when possible. If simulation fails, stop and explain why.

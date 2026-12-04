@@ -6,6 +6,7 @@ Repositorio único para todo el código **cliente** de Hoglet. No contiene la we
 hoglet-sdk/
 ├─ packages/core/   @hoglet/core       Direcciones, redes, RPC, lecturas (fuente única de verdad)
 ├─ packages/sdk/    @hoglet/sdk        Constructores de transacciones (NO firma, NO custodia llaves)
+├─ packages/signer/ @hoglet/signer     CLI de firma con política local (dry-run por defecto)
 └─ packages/mcp/    @hoglet/mcp-server Servidor MCP read-only para asistentes IA
 ```
 
@@ -31,12 +32,12 @@ Son **idénticas en testnet y mainnet** por diseño:
 | `dao_scripts` | `0x739eb15a8beb2660db940041b5c29e96270feb2ee77eecb023877f22cee977e9` |
 | `dao_views` | `0xf3f3650ace9d98102b7023c61c1f6c5a698008ded9662585faf069c4810cb24e` |
 | `dao_tax_router` | `0x74329c1fd2d57b2a902f737b5ad71b4610214635de74b8dbeb82be9b1a985493` |
-| `nft_wrapper` (V1→DA) | `0x2926688850d36e736b1b80bdafaafffba51da5e8cac98d721380e70f0f568d56` |
+| `nft_wrapper` (V1→DA) | `0x819e8ff531109139a3e392528bd692e1d78dbc47f80031c594ef3e40a9f8051b` |
 | `hoglet_core` (launcher) | `0xd6a0e979c0a05fadc1e545e0a445beb4de2dd33405f985948e0ea4a2abd89885` |
 | `spike_amm` router | `0x3045d27b5fada1e30897a741fb184e48ef0bff3717aea23918ebc1e5c7153083` |
 | WSUP | `0x3db05342523bd72817b09f264761a7621eeb21d0960d9676ba5ce14651b17c43` |
 | `dao_contracts_vault` | `0x06dc465fc9c70df95df1e1c0b1fb44d72d70a2f0479dd8ee8158e79e8a6f171a` |
-| multisig v2 (`registry` + `admin`) | `0xe7572de52f8b92f88b7164558369cf1da822dc0842b652364d7278999cdcd64c` |
+| multisig v2 (`registry` + `admin`) | `0x282877b5f4a41d29bd38c7d94f6d1620b9c4c0bb01373b38d0f4a1270bf80f8b` |
 | multisig legacy (read-only) | `0x5d7f79da44885dfd543f81139cff25fb43121e7ae03ebd720f9ac9e6449dd1a5` |
 
 Solo cambian los endpoints por red:
@@ -90,6 +91,6 @@ on-chain siguen funcionando si esas APIs no responden.
 
 ## Licencia
 
-- `@hoglet/core` y `@hoglet/sdk`: Apache-2.0 (ver `LICENSE`).
+- `@hoglet/core`, `@hoglet/sdk` y `@hoglet/signer`: Apache-2.0 (ver `LICENSE`).
 - `@hoglet/mcp-server`: MIT (ver `packages/mcp/LICENSE`).
 - Los contratos desplegados no forman parte de este repositorio.

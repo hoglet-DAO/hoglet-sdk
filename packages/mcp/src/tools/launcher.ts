@@ -1,13 +1,13 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { fromRaw, toRaw } from "@hoglet/core";
-import { config, err, ok, reader } from "../context.js";
+import { zAddress, config, err, ok, reader } from "../context.js";
 
 export function registerLauncherTools(server: McpServer): void {
   server.tool(
     "get_trading_phase",
     "Trading phase for a token: curve | migrating | amm | governance-only | unknown. Static DAOs are reported as governance-only.",
-    { tokenAddress: z.string().describe("Governance token FA metadata address") },
+    { tokenAddress: zAddress.describe("Governance token FA metadata address") },
     async ({ tokenAddress }) => {
       try {
         return ok({ phase: await reader.getTradingPhase(tokenAddress) });
@@ -20,7 +20,7 @@ export function registerLauncherTools(server: McpServer): void {
   server.tool(
     "get_curve_progress",
     "Bonding-curve progress: quote token raised vs target threshold plus completion percentage (quote token may not be SUPRA).",
-    { tokenAddress: z.string().describe("Governance token FA metadata address") },
+    { tokenAddress: zAddress.describe("Governance token FA metadata address") },
     async ({ tokenAddress }) => {
       try {
         const progress = await reader.getCurveProgress(tokenAddress);
@@ -38,7 +38,7 @@ export function registerLauncherTools(server: McpServer): void {
     "quote_curve_buy",
     "Quote how many governance tokens a quote-token amount buys on the bonding curve (pre-migration only).",
     {
-      tokenAddress: z.string().describe("Governance token FA metadata address"),
+      tokenAddress: zAddress.describe("Governance token FA metadata address"),
       quoteAmount: z
         .number()
         .positive()
@@ -80,10 +80,9 @@ export function registerLauncherTools(server: McpServer): void {
     "quote_amm_buy",
     "Quote a post-migration AMM swap, including price impact vs the 1-unit reference rate (warn -10%, critical -25%).",
     {
-      outputToken: z.string().describe("FA metadata address of the token you want"),
+      outputToken: zAddress.describe("FA metadata address of the token you want"),
       amountIn: z.number().positive().describe("Input amount in human units"),
-      inputToken: z
-        .string()
+      inputToken: zAddress
         .optional()
         .describe("FA metadata paid (defaults to WSUP, the AMM wrapper side)"),
     },
@@ -107,7 +106,7 @@ export function registerLauncherTools(server: McpServer): void {
   server.tool(
     "get_curve_price",
     "Current bonding-curve spot price (quote per whole token) for a launched token.",
-    { tokenAddress: z.string().describe("Launched token metadata address") },
+    { tokenAddress: zAddress.describe("Launched token metadata address") },
     async ({ tokenAddress }) => {
       try {
         const price = await reader.getCurrentPrice(tokenAddress);
@@ -125,8 +124,8 @@ export function registerLauncherTools(server: McpServer): void {
     "get_hodl_stake",
     "HODL staking position of a user in a launched token, plus pool totals (staked vs supply).",
     {
-      tokenAddress: z.string().describe("Launched token metadata address"),
-      userAddress: z.string().describe("User address"),
+      tokenAddress: zAddress.describe("Launched token metadata address"),
+      userAddress: zAddress.describe("User address"),
     },
     async ({ tokenAddress, userAddress }) => {
       try {

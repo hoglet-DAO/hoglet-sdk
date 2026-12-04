@@ -66,6 +66,25 @@ importers:
         specifier: ^5.5.0
         version: 5.9.3
 
+  packages/signer:
+    dependencies:
+      '@hoglet/core':
+        specifier: workspace:*
+        version: link:../core
+      '@hoglet/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      supra-l1-sdk:
+        specifier: ^5.0.2
+        version: 5.0.2
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.5
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+
 packages:
 
   '@hono/node-server@2.1.5':

@@ -1,13 +1,13 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { err, ok, reader } from "../context.js";
+import { zAddress, err, ok, reader } from "../context.js";
 
 export function registerNftTools(server: McpServer): void {
   server.tool(
     "get_wrapped_collection_address",
     "Deterministic DA collection address for a V1 NFT collection wrapped by the Hoglet NFT wrapper.",
     {
-      creator: z.string().describe("V1 collection creator address"),
+      creator: zAddress.describe("V1 collection creator address"),
       collectionName: z.string().describe("V1 collection name"),
     },
     async ({ creator, collectionName }) => {
@@ -29,7 +29,7 @@ export function registerNftTools(server: McpServer): void {
   server.tool(
     "is_nft_wrapped",
     "Whether a DA token address was minted by the Hoglet V1→DA NFT wrapper.",
-    { tokenAddress: z.string().describe("DA token object address") },
+    { tokenAddress: zAddress.describe("DA token object address") },
     async ({ tokenAddress }) => {
       try {
         return ok({

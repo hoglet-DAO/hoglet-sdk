@@ -1,4 +1,5 @@
 import { TxBuilderBase } from "./base.js";
+import { argTypesFor } from "../signatures.js";
 import { address, u64, type TxPayload } from "../payload.js";
 
 /**
@@ -8,10 +9,12 @@ import { address, u64, type TxPayload } from "../payload.js";
  */
 export class BoostTx extends TxBuilderBase {
   private registryFn(fn: string, args: unknown[]): TxPayload {
+    const functionId = `${this.config.contracts.daoBoost}::boost_registry::${fn}`;
     return {
-      function: `${this.config.contracts.daoBoost}::boost_registry::${fn}`,
+      function: functionId,
       typeArguments: [],
       functionArguments: args,
+      argumentTypes: argTypesFor(functionId),
     };
   }
 

@@ -12,7 +12,7 @@ import { registerNftTools } from "./tools/nft.js";
 import { registerExtrasTools } from "./tools/extras.js";
 
 export function createServer(): McpServer {
-  const server = new McpServer({ name: "hoglet", version: "0.3.0" });
+  const server = new McpServer({ name: "hoglet", version: "0.3.7" });
   registerDaoTools(server);
   registerLauncherTools(server);
   registerVaultTools(server);
